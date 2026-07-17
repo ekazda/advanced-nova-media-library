@@ -98,11 +98,30 @@
       rotate(angle) {
         this.$refs.clipper.rotate(angle);
         this.rotationHistory += angle;
+        // The rotate algorithm preserves the current crop area, which can push
+        // parts of the rotated image outside the visible boundary. Zooming out
+        // afterwards refits the whole image into view (the delay lets the
+        // rotate transition finish first, otherwise the zoom is ignored).
+        setTimeout(() => {
+          if (this.$refs.clipper) {
+            this.$refs.clipper.zoom(0.001);
+          }
+        }, 400);
       },
       onSave() {
         const { canvas } = this.$refs.clipper.getResult();
         const base64 = canvas.toDataURL(this.mime);
-        const file = Converter(base64, this.mime, this.image.file_name);
+
+        // Browsers that cannot encode the requested type silently fall back to PNG.
+        // Use the MIME type of the actual canvas output to avoid mislabeled files.
+        const actualMime = base64.substring(base64.indexOf(':') + 1, base64.indexOf(';'));
+        let fileName = this.image.file_name;
+        if (actualMime !== this.mime) {
+          const extension = (actualMime.split('/')[1] || 'png').replace('jpeg', 'jpg');
+          fileName = fileName.replace(/\.[^.]+$/, '') + '.' + extension;
+        }
+
+        const file = Converter(base64, actualMime, fileName);
 
         let fileData = {
           file,

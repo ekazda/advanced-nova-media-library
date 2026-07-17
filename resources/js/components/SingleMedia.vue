@@ -40,7 +40,7 @@
     },
     props: ['image', 'field', 'removable', 'editable', 'isCustomPropertiesEditable'],
     data: () => ({
-      acceptedMimeTypes: ['image/jpg', 'image/jpeg', 'image/png'],
+      acceptedMimeTypes: ['image/jpg', 'image/jpeg', 'image/png', 'image/webp'],
       src: "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==",
       width: undefined,
       height: undefined,
